@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Separation Showdown</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f4f7fb;--card:#fff;--ink:#1d2733;--mut:#5c6b7a;--acc:#2563eb;--ok:#16a34a;--bad:#dc2626;--line:#d5dde7}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161e;--card:#1a232e;--ink:#e8eef5;--mut:#9aa9b9;--acc:#60a5fa;--ok:#4ade80;--bad:#f87171;--line:#2d3b4a}}
+:root[data-theme="dark"]{--bg:#10161e;--card:#1a232e;--ink:#e8eef5;--mut:#9aa9b9;--acc:#60a5fa;--ok:#4ade80;--bad:#f87171;--line:#2d3b4a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:600;flex-wrap:wrap}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:14px}
+.bar{height:8px;background:var(--line);border-radius:9px;margin:10px 0 16px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+h1{margin:0 0 6px;font-size:28px}h2{margin:0 0 10px;font-size:20px}
+.pic{width:200px;max-width:60%;display:block;margin:0 auto 10px;color:var(--ink);background:var(--bg);border-radius:12px;padding:6px}
+.opts{display:grid;gap:8px;margin-top:12px}
+button{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;text-align:left}
+button:hover:not(:disabled){border-color:var(--acc)}
+button.go{background:var(--acc);color:#fff;border-color:var(--acc);text-align:center;margin-top:14px;font-weight:600}
+button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card))}
+button.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,var(--card))}
+button.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.fb{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--bg);font-size:15px}
+textarea{width:100%;box-sizing:border-box;min-height:90px;font:inherit;padding:10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.match .L{display:flex;align-items:center;gap:8px}.match .L svg{width:54px;flex:none;color:var(--ink)}
+.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.big{font-size:56px;text-align:center}
+</style></head><body><div class="wrap">
+<div class="top"><span id="rd" class="pill">Separation Showdown</span><span><span class="pill" id="sc">⭐ 0</span> <span class="pill" id="st">🔥 0</span></span></div>
+<div class="bar"><i id="pg" style="width:0"></i></div>
+<div id="app"></div></div>
+<script>
+const S='stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"';
+const svg=b=>`<svg viewBox="0 0 120 100" fill="none" ${S}>${b}</svg>`;
+const IC={
+filtration:svg(`<path d="M28 8h64L66 42v10H54V42z" fill="#bfdbfe"/><path d="M36 18h48" stroke-dasharray="4 4"/><circle cx="52" cy="26" r="3" fill="#92400e"/><circle cx="64" cy="24" r="3" fill="#92400e"/><circle cx="58" cy="32" r="3" fill="#92400e"/><circle cx="60" cy="60" r="2.5" fill="#3b82f6"/><path d="M36 66v26h48V66" /><path d="M37 80h46v11H37z" fill="#93c5fd" stroke="none"/>`),
+distillation:svg(`<path d="M14 62l9-14V28h14v20l9 14a17 17 0 1 1-32 0z" fill="#bfdbfe"/><path d="M30 28V16h38l30 22"/><rect x="62" y="22" width="40" height="13" transform="rotate(30 62 22)" fill="#dbeafe"/><path d="M92 54v10"/><path d="M84 66h24l4 24H80z" fill="#bfdbfe"/><path d="M22 96c4-8 8-8 8-14 4 4 6 8 6 14" stroke="#f97316"/>`),
+decantation:svg(`<g transform="rotate(35 40 36)"><path d="M18 10v54h40V10" fill="#bfdbfe"/><path d="M18 52h40v12H18z" fill="#92400e" stroke="none"/></g><path d="M62 24c8 6 10 20 10 34" stroke="#3b82f6"/><path d="M62 62v30h46V62" /><path d="M63 80h44v11H63z" fill="#93c5fd" stroke="none"/>`),
+evaporation:svg(`<path d="M20 58a40 26 0 0 0 80 0z" fill="#bfdbfe"/><path d="M42 40c-6-6 6-10 0-16M60 40c-6-6 6-10 0-16M78 40c-6-6 6-10 0-16" stroke="#94a3b8"/><path d="M48 92c4-8 6-6 6-14 4 4 6 8 6 14M66 92c3-6 5-6 5-12 3 3 5 6 5 12" stroke="#f97316"/>`),
+magnet:svg(`<path d="M32 16v30a28 28 0 0 0 56 0V16" stroke="#dc2626" stroke-width="12" stroke-linecap="butt"/><path d="M32 16v10M88 16v10" stroke="#9ca3af" stroke-width="12" stroke-linecap="butt"/><path d="M32 54v8M28 60l4 6M36 58l-3 8M88 54v8M84 60l4 6M92 58l-3 8" stroke="#374151" stroke-width="2.5"/><circle cx="20" cy="90" r="3" fill="#eab308"/><circle cx="46" cy="92" r="3" fill="#eab308"/><circle cx="70" cy="90" r="3" fill="#eab308"/><circle cx="98" cy="92" r="3" fill="#eab308"/>`),
+chromatography:svg(`<path d="M26 14v78h68V14" /><path d="M27 72h66v19H27z" fill="#bfdbfe" stroke="none"/><rect x="48" y="6" width="24" height="76" fill="#fff"/><rect x="50" y="62" width="20" height="8" fill="#ef4444" stroke="none"/><rect x="50" y="48" width="20" height="8" fill="#3b82f6" stroke="none"/><rect x="50" y="34" width="20" height="8" fill="#eab308" stroke="none"/>`),
+centrifugation:svg(`<circle cx="60" cy="50" r="42"/><g stroke-width="2.5"><rect x="54" y="12" width="12" height="28" rx="3" fill="#fecaca"/><rect x="54" y="60" width="12" height="28" rx="3" fill="#fecaca"/><rect x="21" y="44" width="28" height="12" rx="3" fill="#fecaca"/><rect x="71" y="44" width="28" height="12" rx="3" fill="#fecaca"/></g><circle cx="60" cy="50" r="5" fill="currentColor"/><path d="M96 20a46 46 0 0 1 10 22" stroke="#3b82f6"/>`),
+sieving:svg(`<path d="M18 52h84l-10 20H28z" fill="#e5e7eb"/><path d="M34 52l4 20M50 52l2 20M66 52v20M82 52l-2 20" stroke-width="1.8"/><circle cx="42" cy="42" r="6" fill="#92400e"/><circle cx="62" cy="40" r="7" fill="#92400e"/><circle cx="80" cy="43" r="5" fill="#92400e"/><circle cx="48" cy="82" r="2" fill="#eab308"/><circle cx="64" cy="88" r="2" fill="#eab308"/><circle cx="76" cy="80" r="2" fill="#eab308"/><circle cx="56" cy="94" r="2" fill="#eab308"/>`)};
+const MC=[
+{i:'filtration',q:'Which separation method is shown in the picture?',o:['Filtration','Evaporation','Distillation','Magnetic separation'],a:0,e:'Filter paper traps insoluble solid particles while the liquid passes through.'},
+{i:'distillation',q:'Distillation separates liquids in a mixture based on their…',o:['Color','Boiling points','Magnetic properties','Particle size'],a:1,e:'The liquid with the lower boiling point evaporates first, then condenses in the condenser.'},
+{i:'magnet',q:'This method would work best to separate…',o:['Sugar and water','Salt and sand','Iron filings and sand','Oil and vinegar'],a:2,e:'Only iron is attracted to a magnet, so it lifts out of the mixture.'},
+{i:'chromatography',q:'Chromatography separates the dyes in black ink because each dye…',o:['Has a different boiling point','Is attracted to a magnet','Travels at a different speed on the paper','Has a different mass'],a:2,e:'Dyes differ in solubility and attraction to the paper, so they move different distances.'},
+{i:'centrifugation',q:'A centrifuge spins samples quickly to separate substances by…',o:['Density','Boiling point','Color','Smell'],a:0,e:'Denser components are pushed to the bottom, like blood cells separating from plasma.'},
+{i:'sieving',q:'Which mixture is best separated by sieving?',o:['Alcohol and water','Flour and small stones','Ink and water','Iron and sulfur'],a:1,e:'Sieving separates solids with different particle sizes.'},
+{i:'evaporation',q:'How could you recover the dissolved salt from salt water?',o:['Filtration','Decantation','Evaporation','Magnetic separation'],a:2,e:'Water evaporates and leaves the solid salt behind in the dish.'},
+{i:'decantation',q:'The picture shows pouring off a liquid and leaving the settled solid behind. This is…',o:['Chromatography','Decantation','Sieving','Distillation'],a:1,e:'Decantation works when the heavier solid settles at the bottom.'}];
+const MA=[['filtration','Sand suspended in water'],['distillation','Alcohol and water'],['magnet','Iron filings and sulfur'],['evaporation','Salt dissolved in water'],['chromatography','Pigments in a leaf extract'],['centrifugation','Blood cells and plasma'],['sieving','Rice and pebbles']];
+const OE=[
+{i:'filtration',q:'You have a mixture of sand and water. Name a method to separate it and explain why it works.',k:[/filtr|decant/i,/particle|insoluble|solid|size|paper|settle|dens/i],m:'Filtration (or decantation): sand is an insoluble solid, so the filter paper traps the large particles and lets the water through.'},
+{i:'distillation',q:'How could you obtain pure water AND salt from sea water? Describe the steps.',k:[/distill|evapor|boil|heat/i,/condens|cool/i],m:'Heat the sea water: the water boils and evaporates, then condenses in a condenser as pure water (distillation). The salt stays behind in the flask.'},
+{i:'chromatography',q:'Explain how paper chromatography can show that black ink contains several dyes.',k:[/chromatograph|paper/i,/solvent|water|alcohol/i,/solub|travel|move|speed|attract|bands|spots|different/i],m:'The ink spot is placed on paper and the paper is put in a solvent. The solvent rises, and each dye moves at a different speed (different solubility and attraction to the paper), forming separate colored bands.'},
+{i:'magnet',q:'Why can a magnet separate iron filings from sand but NOT sugar from sand?',k:[/magnet/i,/iron|magnetic|metal/i,/propert|attract|neither|not magnetic|only/i],m:'A magnet separation uses a physical property: iron is magnetic, but sand and sugar are not, so the magnet can only pull out the iron.'}];
+const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let score=0,streak=0,step=0,rounds=[];
+const $=id=>document.getElementById(id),app=$('app');
+function hud(name){$('sc').textContent='⭐ '+score;$('st').textContent='🔥 '+streak;$('rd').textContent=name;$('pg').style.width=(step/rounds.length*100)+'%'}
+function start(){score=0;streak=0;step=0;
+rounds=[...sh(MC).slice(0,6).map(x=>({t:'mc',x})),{t:'match'},...sh(OE).slice(0,3).map(x=>({t:'oe',x}))];
+app.innerHTML=`<div class="card"><div class="big">🧪</div><h1>Separation Showdown</h1><p>Test your knowledge of the methods used to separate mixtures. You will play 3 rounds:</p><p>🔵 <b>Round 1:</b> Multiple choice (6 questions)<br>🟢 <b>Round 2:</b> Matching (match the method with its mixture)<br>🟠 <b>Round 3:</b> Open-ended (3 questions)</p><p>Earn 10 points per correct answer. Build a streak for bonus points!</p><button class="go" onclick="next()">Start game</button></div>`;hud('Ready?')}
+function next(){if(step>=rounds.length)return end();const r=rounds[step];({mc,match,oe})[r.t](r.x)}
+function adv(){step++;next()}
+function mc(x){hud('Round 1 · Multiple choice');const o=x.o.map((t,i)=>({t,i}));const opts=sh(o);
+app.innerHTML=`<div class="card"><div class="pic">${IC[x.i]}</div><h2>${x.q}</h2><div class="opts">${opts.map(p=>`<button data-i="${p.i}">${p.t}</button>`).join('')}</div><div id="fb"></div></div>`;
+app.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{const ok=+b.dataset.i===x.a;
+app.querySelectorAll('.opts button').forEach(c=>{c.disabled=true;if(+c.dataset.i===x.a)c.classList.add('ok')});
+if(ok){streak++;score+=10+(streak>=3?5:0)}else{streak=0;b.classList.add('bad')}
+hud('Round 1 · Multiple choice');
+$('fb').innerHTML=`<div class="fb">${ok?'✅ Correct!'+(streak>=3?' 🔥 Streak bonus +5':''):'❌ Not quite.'} ${x.e}</div><button class="go" style="width:100%" onclick="adv()">Continue</button>`})}
+function match(){hud('Round 2 · Matching');let sel=null,done=0,wrong={},pts=0;const R=sh(MA);
+app.innerHTML=`<div class="card"><h2>Match each method with the mixture it separates</h2><p style="color:var(--mut);margin:0 0 10px">Tap a method, then tap its mixture.</p><div class="match"><div style="display:grid;gap:8px" id="Lc">${MA.map((p,i)=>`<button class="L" data-k="${i}">${IC[p[0]]}<span>${p[0]=='magnet'?'Magnetic separation':p[0][0].toUpperCase()+p[0].slice(1)}</span></button>`).join('')}</div><div style="display:grid;gap:8px" id="Rc">${R.map(p=>`<button data-k="${MA.indexOf(p)}">${p[1]}</button>`).join('')}</div></div><div id="fb"></div></div>`;
+const Lb=[...document.querySelectorAll('#Lc button')],Rb=[...document.querySelectorAll('#Rc button')];
+Lb.forEach(b=>b.onclick=()=>{if(b.disabled)return;Lb.forEach(c=>c.classList.remove('sel'));sel=b;b.classList.add('sel')});
+Rb.forEach(b=>b.onclick=()=>{if(b.disabled||!sel)return;const k=sel.dataset.k;
+if(k===b.dataset.k){[sel,b].forEach(e=>{e.disabled=true;e.classList.remove('sel');e.classList.add('ok')});pts=wrong[k]?5:10;score+=pts;streak=wrong[k]?0:streak+1;sel=null;done++;hud('Round 2 · Matching');
+if(done===MA.length)$('fb').innerHTML=`<div class="fb">🎉 All matched!</div><button class="go" style="width:100%" onclick="adv()">Continue</button>`}
+else{wrong[k]=1;streak=0;b.classList.add('bad','shake');setTimeout(()=>b.classList.remove('bad','shake'),400);hud('Round 2 · Matching')}})}
+function oe(x){hud('Round 3 · Open-ended');
+app.innerHTML=`<div class="card"><div class="pic">${IC[x.i]}</div><h2>${x.q}</h2><textarea id="ta" placeholder="Write your answer here…"></textarea><div id="fb"></div><button class="go" id="ck" style="width:100%">Check my answer</button></div>`;
+$('ck').onclick=()=>{const v=$('ta').value;const n=x.k.filter(r=>r.test(v)).length;const full=n===x.k.length,p=full?20:n>0?10:0;score+=p;streak=full?streak+1:0;$('ta').disabled=true;hud('Round 3 · Open-ended');
+$('fb').innerHTML=`<div class="fb">${full?'🌟 Excellent! +20':n?'👍 Partly there. +10':'📘 Review this one. +0'}<br><b>Model answer:</b> ${x.m}</div>`;
+$('ck').textContent='Continue';$('ck').onclick=adv}}
+function end(){step=rounds.length;hud('Game over');const max=6*10+MA.length*10+3*20;const pc=score/max;
+const t=pc>.85?['🏆','Separation Master!']:pc>.6?['🥈','Great lab skills!']:pc>.35?['🥉','Good start, keep practicing!']:['📚','Review the methods and try again!'];
+app.innerHTML=`<div class="card"><div class="big">${t[0]}</div><h1 style="text-align:center">${t[1]}</h1><p style="text-align:center;font-size:20px">You scored <b>${score}</b> points</p><button class="go" style="width:100%" onclick="start()">Play again</button></div>`}
+start();
+</script></body></html>
